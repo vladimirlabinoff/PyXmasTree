@@ -25,8 +25,7 @@ class Leaves:
         self.options = options
         self.num_leaves = int(self.branch_y // 10 + 3)
 
-    def draw(self):
-
+    def draw(self, colour):
         for _ in range(self.num_leaves):
             vel = utils.Vector(random.uniform(-2, 2), random.uniform(0, 1))  #random starting velocity for the leaves to step along
             vel.normalise()
@@ -34,8 +33,7 @@ class Leaves:
 
             for i in range(self.options.leaf_len):
                 pos += vel
-
-                colour = (random.randint(40, 125), 170, 255)
+                
                 char = random.choice(self.options.leaf_chars)
 
                 if self.options.instant:
@@ -48,6 +46,14 @@ class XmasTree(Tree):
 
     def __init__(self, window, root_pos, options):
         super().__init__(window, root_pos, options)
+        self.colour = random.choice([
+                    (random.randint(40, 125), 170, 255),
+                    (random.randint(0, 30), random.randint(80, 120), random.randint(0, 30)),
+                    (random.randint(120, 180), random.randint(60, 120), random.randint(180, 255)),
+                    (random.randint(200, 230), random.randint(220, 240), random.randint(240, 255)),
+                    (random.randint(0, 60), random.randint(180, 220), random.randint(180, 220)),
+                    (random.randint(0, 50), random.randint(130, 180), random.randint(150, 200))
+        ])
 
     def get_end_coords(self, start_x, start_y, length, theta):
         x = start_x + length * math.sin(theta)
@@ -69,7 +75,7 @@ class XmasTree(Tree):
         if layer >= max_layer:
             # если закомментировать следующие две строчки, можно увидеть дерево без хвои
             leaves = Leaves(self.window, (x, y), self.options)
-            leaves.draw()
+            leaves.draw(self.colour)
             return
         
         end_x, end_y = self.get_end_coords(x, y, length, theta)
@@ -124,16 +130,16 @@ class XmasTree(Tree):
         end_x, end_y = self.get_end_coords(self.root_x, self.root_y, 10, math.radians(0))
         self.window.draw_line((self.root_x, self.root_y), (end_x, end_y), XmasTree.BRANCH_COLOUR, round(initial_width))
         leaves = Leaves(self.window, (end_x, end_y), self.options)
-        leaves.draw()
+        leaves.draw(self.colour)
         x2, y2 = self.get_end_coords(end_x, end_y, 15, math.radians(0)) # да, я слегка подзабил на названия переменных здес
         self.window.draw_line((end_x, end_y), (x2, y2), XmasTree.BRANCH_COLOUR, 2)
         leaves = Leaves(self.window, (x2, y2), self.options)
-        leaves.draw()
+        leaves.draw(self.colour)
         x1, y1 = x2, y2
         x2, y2 = self.get_end_coords(x1, y1, 15, math.radians(0))
         self.window.draw_line((x1, y1), (x2, y2), XmasTree.BRANCH_COLOUR, 1)
         leaves = Leaves(self.window, (x2, y2), self.options)
-        leaves.draw()
+        leaves.draw(self.colour)
         
 
         # smart generating branch
